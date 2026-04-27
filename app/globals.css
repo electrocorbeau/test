@@ -8,13 +8,23 @@
 
 body {
   @apply bg-bg text-white;
+  background-image: radial-gradient(circle at 10% -20%, rgba(34, 211, 238, 0.2), transparent 40%),
+    radial-gradient(circle at 90% -10%, rgba(124, 58, 237, 0.22), transparent 45%);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
 }
 
 .panel {
-  @apply bg-panel border border-white/10 rounded-2xl p-5 shadow-glow;
+  @apply rounded-2xl border border-white/10 bg-panel/90 p-5 shadow-glow backdrop-blur;
 }
 
 .label {
-  @apply text-xs uppercase tracking-wider text-white/60;
+  @apply text-xs uppercase tracking-widest text-white/60;
+}
+
+.btn-primary {
+  @apply inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:brightness-110 disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center gap-2 rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-sm transition hover:bg-white/10 disabled:opacity-50;
 }
