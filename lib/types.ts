@@ -1,26 +1,37 @@
-export type Mood = "sombre" | "agressif" | "mélancolique" | "planant" | "énergique";
+export type VibeFilter = "all" | "dark" | "club" | "chill";
 
-export type AnalysisResult = {
-  bpm: number;
+export type TrackInput = {
+  artist: string;
+  title: string;
+  originalLine: string;
+};
+
+export type CamelotKey = {
   key: string;
-  scale: "major" | "minor";
-  rmsEnergy: number;
-  mood: Mood;
-  sections: { label: string; start: number; end: number }[];
-  descriptor: string;
+  camelot: string;
 };
 
-export type GenerationInput = {
-  themes: string[];
-  artists: string[];
-  technique: "simple" | "technique" | "expérimental";
-  flowSpeed: "lent" | "médium" | "rapide";
-  flowStyle: "saccadé" | "fluide" | "répétitif";
+export type TrackEnrichment = {
+  bpm: number;
+  musicalKey: CamelotKey;
+  energy: number;
+  mood: "dark" | "melodic" | "aggressive" | "chill";
+  genre: string;
+  category: "warm-up" | "build-up" | "peak time" | "cooldown";
 };
 
-export type LyricsResult = {
-  refrain: string;
-  couplet: string;
-  adlibs?: string[];
-  tips?: string[];
+export type AnalyzedTrack = TrackInput & TrackEnrichment;
+
+export type SetTrack = AnalyzedTrack & {
+  transitionNote: string;
+};
+
+export type SetGenerationResponse = {
+  parsedCount: number;
+  skippedLines: string[];
+  analyzedTracks: AnalyzedTrack[];
+  orderedSet: SetTrack[];
+  explanation: string[];
+  missingTrackSuggestions: string[];
+  vibe: VibeFilter;
 };

@@ -1,53 +1,37 @@
-import OpenAI from "openai";
 import { NextResponse } from "next/server";
-import { buildRapPrompt } from "@/lib/prompt";
-import { AnalysisResult, GenerationInput, LyricsResult } from "@/lib/types";
-
-function parseJsonSafe(content: string): LyricsResult {
-  try {
-    const data = JSON.parse(content);
-    return {
-      refrain: data.refrain ?? "",
-      couplet: data.couplet ?? "",
-      adlibs: data.adlibs ?? [],
-      tips: data.tips ?? []
-    };
-  } catch {
-    return { refrain: content, couplet: "", adlibs: [], tips: [] };
-  }
-}
+import { buildDjSet } from "@/lib/dj";
+import { VibeFilter } from "@/lib/types";
 
 export async function POST(request: Request) {
   try {
-    const { analysis, direction, variant } = (await request.json()) as {
-      analysis: AnalysisResult;
-      direction: GenerationInput;
-      variant?: string;
+    const { rawText, vibe = "all", seed } = (await request.json()) as {
+      rawText?: string;
+      vibe?: VibeFilter;
+      seed?: number;
     };
 
-    if (!analysis || !direction) {
-      return NextResponse.json({ error: "Payload incomplet." }, { status: 400 });
+    if (!rawText || !rawText.trim()) {
+      return NextResponse.json({ error: "Tracklist vide. Colle une liste 'Artist - Title'." }, { status: 400 });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
-      return NextResponse.json({ error: "OPENAI_API_KEY manquante." }, { status: 500 });
+    const allowedVibes: VibeFilter[] = ["all", "dark", "club", "chill"];
+    const selectedVibe = allowedVibes.includes(vibe) ? vibe : "all";
+
+    const result = buildDjSet(rawText, selectedVibe, seed);
+
+    if (!result.parsedCount) {
+      return NextResponse.json(
+        {
+          error: "Aucune ligne valide détectée. Format attendu: Artist - Title",
+          skippedLines: result.skippedLines
+        },
+        { status: 400 }
+      );
     }
 
-    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-    const prompt = buildRapPrompt(analysis, direction, variant);
-
-    const response = await client.responses.create({
-      model: "gpt-4.1-mini",
-      input: prompt,
-      temperature: 0.95
-    });
-
-    const content = response.output_text ?? "";
-    const lyrics = parseJsonSafe(content);
-
-    return NextResponse.json({ lyrics, raw: content });
+    return NextResponse.json(result);
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: "Échec de génération des lyrics." }, { status: 500 });
+    return NextResponse.json({ error: "Impossible de générer le set DJ." }, { status: 500 });
   }
 }
